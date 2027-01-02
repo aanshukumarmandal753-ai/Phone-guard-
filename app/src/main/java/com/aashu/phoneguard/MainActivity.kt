@@ -21,7 +21,11 @@ class MainActivity : AppCompatActivity() {
         textView.textSize = 20f
         setContentView(textView)
 
-        sendTelegramMessage("Phone jud gaya ✅")
+        try {
+            sendTelegramMessage("Phone jud gaya ✅")
+        } catch (t: Throwable) {
+            textView.text = "PhoneGuard chal raha hai\n\nError: " + t.toString()
+        }
     }
 
     private fun sendTelegramMessage(text: String) {
@@ -31,9 +35,15 @@ class MainActivity : AppCompatActivity() {
                 val encodedText = URLEncoder.encode(text, "UTF-8")
                 val url = "https://api.telegram.org/bot$botToken/sendMessage?chat_id=$chatId&text=$encodedText"
                 val request = Request.Builder().url(url).build()
-                client.newCall(request).execute().close()
-            } catch (e: Exception) {
-                e.printStackTrace()
+                val response = client.newCall(request).execute()
+                response.close()
+            } catch (t: Throwable) {
+                runOnUiThread {
+                    try {
+                        val tv = findViewById<TextView>(android.R.id.text1)
+                    } catch (ignored: Throwable) {}
+                }
+                t.printStackTrace()
             }
         }
     }
